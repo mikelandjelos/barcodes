@@ -1,0 +1,252 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{Madrid}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\graphicspath{{figures/}}
+\title{Barcodes}
+\author{Mihajlo Madić}
+\date{}
+\definecolor{ink}{HTML}{144F9A}
+\definecolor{hot}{HTML}{C94A29}
+\newcommand{\key}[1]{\textcolor{ink}{\textbf{#1}}}
+\newcommand{\hi}[1]{\textcolor{hot}{\textbf{#1}}}
+\newcommand{\pic}[2]{\includegraphics[width=#1\linewidth]{#2}}
+
+\newcommand{\cellheight}{2.68cm}
+\newcommand{\cellpic}[3]{\begin{minipage}[c]{#1\linewidth}\centering
+\begin{minipage}[c][\cellheight][c]{\linewidth}\centering\includegraphics[width=.96\linewidth,height=2.65cm,keepaspectratio]{#2}\end{minipage}\par\smallskip #3\end{minipage}}
+\newcommand{\splitpic}[2]{\begin{columns}[onlytextwidth]
+\column{.45\linewidth}\centering\includegraphics[height=5.1cm]{#1}
+\column{.51\linewidth}\raggedright\large #2\end{columns}}
+\newcommand{\gap}{\par\vspace{5mm}}
+\newcommand{\stepword}[1]{\key{#1}\quad$\longrightarrow$\quad}
+\begin{document}
+\begin{frame}[plain]
+\centering
+\vspace{7mm}
+\begin{beamercolorbox}[rounded=true,center,sep=10pt]{title}\Huge\inserttitle\end{beamercolorbox}
+\gap
+\pic{.46}{EAN13}\par\texttt{4006381333931}
+\gap
+\large\insertauthor
+\end{frame}
+
+\begin{frame}{How can we send a message?}
+\centering
+\large \key{Send SOS with Morse code.}\par\bigskip
+\Huge\texttt{SOS}\quad$\longrightarrow$\quad
+$\bullet\,\bullet\,\bullet\quad\rule[.5ex]{.5em}{3pt}\,\rule[.5ex]{.5em}{3pt}\,\rule[.5ex]{.5em}{3pt}\quad\bullet\,\bullet\,\bullet$
+\gap
+\large A code tells us how to represent data.
+\gap
+We can send the same pattern with sound or light.
+\end{frame}
+
+\begin{frame}{What if the signal changes?}
+\centering\large
+\stepword{Source}\stepword{Encoder}\stepword{Channel}\stepword{Decoder}\key{Receiver}
+\par\smallskip
+$\uparrow$\par\hi{Noise}
+\gap
+\begin{tabular}{ccc}
+Sent & Heard & Best guess\\[2mm]
+\Large\texttt{111} & \Large\texttt{1\hi{0}1} & \Large\texttt{1}
+\end{tabular}
+\gap
+Send each bit three times. If one bit changes, the majority still wins.\par
+This extra information is called \key{redundancy}.
+\end{frame}
+
+\begin{frame}{A barcode carries data}
+\centering
+\cellpic{.32}{EAN13}{Identify a product.}
+\cellpic{.32}{Code128}{Track a parcel.}
+\cellpic{.32}{DataMatrix}{Identify a part.}
+\gap
+\large A camera captures the pattern. A reader recovers the data.
+\gap
+\begin{block}{At the checkout}
+The reader gets a product ID. The store uses the ID to look up the price.
+\end{block}
+\end{frame}
+
+\begin{frame}{One message, three patterns}
+\centering
+\Large\texttt{123456}\gap
+\cellpic{.36}{Code128}{Code 128}
+\cellpic{.29}{DataMatrix}{Data Matrix}
+\cellpic{.29}{QRCode}{QR Code}
+\gap
+\large\begin{tabular}{ll}
+\key{Payload} & The data we want to store.\\
+\key{Symbology} & The rules that turn data into a pattern.\\
+\key{Symbol} & One barcode that follows those rules.
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Barcode families}
+\renewcommand{\cellheight}{1.45cm}
+\centering
+\cellpic{.24}{EAN13}{EAN / UPC}
+\cellpic{.24}{ITF}{Interleaved 2 of 5}
+\cellpic{.24}{Code39}{Code 39}
+\cellpic{.24}{Code128}{Code 128}
+\par\smallskip\key{Linear (1D)}\par\medskip
+\renewcommand{\cellheight}{2.68cm}
+\cellpic{.24}{DataMatrix}{Data Matrix}
+\cellpic{.24}{QRCode}{QR Code}
+\cellpic{.24}{Aztec}{Aztec Code}
+\cellpic{.24}{PDF417}{PDF417}
+\par\smallskip
+\makebox[.73\linewidth]{\key{Matrix (2D)}}\makebox[.24\linewidth]{\key{Stacked}}
+\par\medskip\small Postal services also use special barcodes to sort mail.
+\end{frame}
+
+\begin{frame}{EAN-13 has 13 digits}
+\centering
+\pic{.68}{guards}\par
+\Large\texttt{4\quad006381\quad33393\hi{1}}
+\gap
+\normalsize
+\begin{tabular}{ll}
+\key{Quiet zones} & Blank areas on both sides separate the bars from other marks.\\[2mm]
+\key{Guard patterns} & The blue bars mark the start, middle and end.\\[2mm]
+\hi{Check digit} & The reader uses the last digit to check the other 12.
+\end{tabular}
+\par\bigskip
+The patterns for digits 2 to 7 also tell the reader the first digit.
+\end{frame}
+
+\begin{frame}{Interleaved 2 of 5 uses bars and spaces}
+\centering
+\pic{.48}{pairs}\par
+\large\makebox[.41\linewidth]{\makebox[.135\linewidth]{\texttt{\key{1}\hi{2}}}\makebox[.135\linewidth]{\texttt{34}}\makebox[.135\linewidth]{\texttt{56}}}
+\par\medskip
+\begin{columns}[onlytextwidth]
+\column{.39\linewidth}\centering First pair\par\pic{.85}{pair}
+\column{.59\linewidth}
+Five \key{bars} encode \key{1}.\par
+Five \hi{spaces} encode \hi{2}.\par\medskip
+Two of each five are wide.
+\end{columns}
+\end{frame}
+
+\begin{frame}{From a line to a grid}
+\centering
+\cellpic{.46}{Code128}{\key{1D}\quad Read across the bars.}
+\cellpic{.46}{DataMatrix}{\key{2D}\quad Read rows and columns.}
+\gap
+\large A \key{module} is a basic unit of the pattern.\par
+In a matrix code, each small square is one module.
+\gap
+A group of bits can form a \key{codeword} for data or error correction.
+\end{frame}
+
+\begin{frame}{Data Matrix}
+\splitpic{DataMatrixmap}{
+Find the two solid edges. They form an \key{L}.\gap
+The L shows which way the symbol faces.\gap
+Use the \hi{alternating edges} to count the rows and columns.}
+\end{frame}
+
+\begin{frame}{QR Code}
+\splitpic{QRCodemap}{
+Find the three large \key{finder patterns}.\gap
+Their positions show which way is up.\gap
+The \hi{timing patterns} help the reader measure the space between module centers.}
+\par\bigskip\centering Larger QR symbols also have alignment patterns to help locate the grid.
+\end{frame}
+
+\begin{frame}{Aztec Code}
+\splitpic{Aztecmap}{
+Start at the \key{bull's-eye} in the center.\gap
+Small marks near its corners show the orientation.\gap
+The data and error correction bits form layers around the center.}
+\end{frame}
+
+\begin{frame}{How would you read this sound?}
+\centering
+\large\key{FIND}\quad Where are the tones?\par\bigskip
+\pic{.94}{audio}\par
+\makebox[.28\linewidth]{\Large S}\makebox[.28\linewidth]{\Large O}\makebox[.28\linewidth]{\Large S}
+\par\medskip Time $\longrightarrow$
+\gap
+\hi{DECODE}\quad Read short tones as dots and long tones as dashes.\par
+Use the gaps to separate the letters.
+\end{frame}
+
+\begin{frame}{From sound to an image}
+\centering
+\cellpic{.46}{audio}{Sound varies with time $t$.}
+\cellpic{.46}{camera}{Brightness varies with position $(x,y)$.}
+\gap
+\large
+\begin{tabular}{lll}
+ & Sound & Image\\[1mm]\hline
+\key{Detect} & Is there a tone? & Is there a barcode?\\
+\key{Locate} & When does it start and stop? & Where are its edges?\\
+\hi{Decode} & What letters did we hear? & What data did we read?
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Read a line across the bars}
+\centering
+\cellpic{.31}{label}{\key{Find the bars.}}
+\cellpic{.31}{scan}{\key{Select a line.}}
+\cellpic{.35}{profile}{\hi{Measure brightness.}}
+\gap
+High values mean light spaces. Low values mean dark bars.
+\par\bigskip
+\begin{block}{Decode}
+Find the guard patterns. Match the widths of the bars and spaces to digits.\\
+Check the last digit.\qquad\large\texttt{400638133393\hi{1}}
+\end{block}
+\end{frame}
+
+\begin{frame}{Read a QR grid}
+\centering
+\cellpic{.32}{found}{\key{Find three squares.}}
+\cellpic{.32}{QRCode}{\key{Correct the view.}}
+\cellpic{.32}{sample}{\hi{Sample each cell.}}
+\gap
+Each red dot shows where the reader checks for a dark or light module.
+\par\bigskip
+\begin{block}{Decode}
+Remove the mask pattern from the data area. Read the codewords.\\
+Use the extra codewords to correct errors within the code's limits.\qquad\large\texttt{123456}
+\end{block}
+\end{frame}
+
+\begin{frame}{What makes a barcode readable?}
+\centering
+\cellpic{.3}{blur}{Blur}
+\cellpic{.3}{faint}{Low contrast}
+\cellpic{.3}{damage}{Damage}
+\gap
+\large\key{FIND}\quad Use known patterns to locate the symbol.
+\par\bigskip
+\hi{DECODE}\quad Read the pattern and check the result.
+\gap
+Extra data can help us recover a message even if some marks are lost.
+\end{frame}
+
+\begin{frame}{Barcode cheat sheet}
+\centering
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}ll@{}}
+\key{Payload} & The message or ID.\\
+\key{Symbology} & The rules for a type of barcode.\\
+\key{Symbol} & One barcode.\\[2mm]
+\key{Quiet zone} & Clear space next to a symbol.\\
+\key{Finder pattern} & A shape that helps the reader locate a symbol.\\
+\key{Guard pattern} & A pattern that marks a boundary in a linear code.\\
+\key{Timing pattern} & A pattern that helps the reader locate module centers.\\[2mm]
+\hi{Module} & A basic width in 1D or one cell in a matrix.\\
+\hi{Codeword} & A unit of encoded information.\\
+\hi{Check digit} & An extra digit that helps detect errors.\\
+\hi{Error correction} & The use of extra data to repair some errors.
+\end{tabular}
+\end{frame}
+\end{document}
