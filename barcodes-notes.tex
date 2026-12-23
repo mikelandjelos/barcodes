@@ -1,0 +1,236 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,graphicx,xcolor,fancyhdr}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\definecolor{navy}{HTML}{16385B}
+\definecolor{blueink}{HTML}{144F9A}
+\definecolor{rust}{HTML}{A13E20}
+\usepackage[colorlinks,urlcolor=blueink,linkcolor=blueink,pdftitle={Barcodes: Reading notes},pdfauthor={Mihajlo Madić}]{hyperref}
+\graphicspath{{figures/}}
+\renewcommand{\familydefault}{\sfdefault}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small\color{navy}BARCODES\qquad /\qquad Reading notes}
+\rhead{\small Mihajlo Madić}
+\rfoot{\small\thepage\enspace /\enspace 8}
+\lfoot{\small\color{navy}Computer vision\quad /\quad Recognition and decoding}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\linespread{1.09}\raggedright
+\newcommand{\topic}[2]{\clearpage\pdfbookmark[1]{#2}{slide#1}{\small\bfseries\color{rust}SLIDES #1}\par{\LARGE\bfseries\color{navy}#2}\par}
+\newcommand{\sub}[1]{\par\medskip{\large\bfseries\color{blueink}#1}\par\nopagebreak}
+\newcommand{\fig}[2]{\par{\centering\includegraphics[width=#1\linewidth]{#2}\par}}
+\newcommand{\captext}[1]{{\small\color{navy}#1\par}}
+\newcommand{\tryit}[1]{\vfill\hrule\smallskip\textbf{\color{rust}Try it}\quad #1}
+\newcommand{\pair}[3]{\par\medskip\begin{minipage}{.28\linewidth}\centering\includegraphics[width=.90\linewidth]{#1}\end{minipage}\hfill\begin{minipage}{.68\linewidth}{\large\bfseries\color{blueink}#2}\par\smallskip #3\end{minipage}\par\medskip}
+\newcommand{\img}[1]{\includegraphics[width=.31\linewidth]{#1}}
+\begin{document}
+\topic{1--3}{Barcodes: from a message to a signal}
+A checkout camera sees a field of light and dark pixels. A moment later, the till displays the name and price of a product. How did the software get from pixels to a product ID? Start with a simpler signal that you can read yourself.
+
+\fig{.91}{audio}
+\captext{Time runs from left to right. The blue bands mark three groups of tones. Read the groups as short--short--short, long--long--long and short--short--short.}
+
+\sub{One message, several ways to send it}
+In Morse code, three dots mean S and three dashes mean O. The signal above spells \textbf{SOS}. A dash lasts three times as long as a dot. A gap tells us whether the next tone belongs to the same letter. Remove the gaps and the message becomes harder to split into letters.
+
+The message is the information we want to send. The code gives us rules for representing it. We can tap the rhythm, flash a lamp or play tones. The physical signal changes each time. The rules stay the same.
+
+\sub{Where noise enters}
+In Shannon's model of communication, a source supplies a message. An encoder turns it into a signal. The signal passes through a channel. A decoder uses the received signal to recover the message for the receiver.
+
+For a printed barcode, the encoder chooses a pattern. The printer puts it on a label. Light reflects from the label into a camera. Ink can spread, the label can bend and the lens can blur an edge. All of these can change the image before the decoder sees it.
+
+\sub{Why send extra bits?}
+Suppose we send each bit three times. We send \texttt{111} and receive \texttt{101}. If at most one bit changed, the original bit must be 1. A majority vote recovers it. This is a simple form of \textbf{redundancy}. It costs space but gives the reader a way to repair an error. Matrix barcodes use more efficient methods.
+
+\tryit{If two bits in \texttt{111} change, what will the majority vote return? Answers to all seven questions are on page 8.}
+
+\topic{4--6}{What does a barcode contain?}
+Scan these three symbols with a reader that supports all three formats. Each one returns the same six digits. The shapes differ because each format has its own rules.
+
+\begin{center}
+\begin{tabular}{ccc}
+\includegraphics[width=55mm]{Code128}&\includegraphics[width=29mm]{DataMatrix}&\includegraphics[width=29mm]{QRCode}\\
+Code 128 & Data Matrix & QR Code
+\end{tabular}
+\end{center}
+The \textbf{payload} is \texttt{123456}. A \textbf{symbology} defines how to encode and read the data. A \textbf{symbol} is one instance of that pattern. A printed label acts as a data carrier.
+
+\sub{Where does the price come from?}
+A retail barcode often holds a product identifier. The reader sends the identifier to the checkout application. The application looks it up in a database and gets the current price. The store can change the price without printing a new barcode.
+
+Other applications store useful data directly. A QR symbol can contain a web address. The reader can recover the address offline. Opening the page is a separate action.
+
+\sub{Which patterns will you see?}
+\textbf{Linear codes.} EAN and UPC are common on retail packaging. Interleaved 2 of 5 stores pairs of digits. Code 39 can store letters, digits and a few other characters. Code 128 can switch between sets of characters within one symbol. This lets it store runs of digits efficiently.
+
+\textbf{Matrix codes.} Data Matrix, QR and Aztec use a grid of cells. Look for Data Matrix on small parts, QR on signs and Aztec on travel tickets. These are examples of use, not limits on what each format can carry.
+
+\textbf{Other designs.} PDF417 stacks short rows of bars and spaces. Some postal codes use bars of different heights and vertical positions. A reader that only measures bar widths can miss this information.
+
+\fig{.35}{PDF417}
+\captext{PDF417. Each row carries part of the message.}
+\tryit{An application returns the correct product ID but shows an old price. Which part of the system would you check first?}
+
+\topic{7--8}{How a line of bars stores digits}
+\fig{.76}{guards}
+\begin{center}\texttt{4\quad 006381\quad 333931}\end{center}
+\captext{EAN-13. The pale areas mark the quiet zones. Blue marks the guards. Orange marks the check digit. On a printed label, the quiet zones should be clear.}
+
+\sub{Count widths, not bars}
+A \textbf{module} is the basic unit of width. A bar or space can span several modules. In EAN-13 the start and end guards each occupy three modules. The middle guard occupies five. Each side has six digit patterns of seven modules each. The total width, without the quiet zones, is
+\[
+3 + 6 \times 7 + 5 + 6 \times 7 + 3 = 95\ \mathrm{modules}.
+\]
+There are only twelve digit patterns. How can twelve patterns represent thirteen digits? The first digit, 4, selects a sequence of two types of encoding for the six digits on the left. The reader identifies that sequence to recover the leading 4. The last digit, 1, has its own pattern on the right.
+
+\sub{Check the number by hand}
+From the left, multiply the first twelve digits by 1 and 3 in turn. Add the results.
+\begin{center}
+\begin{tabular}{l*{12}{r}}
+Digit &4&0&0&6&3&8&1&3&3&3&9&3\\
+Weight &1&3&1&3&1&3&1&3&1&3&1&3\\\hline
+Product &4&0&0&18&3&24&1&9&3&9&9&9
+\end{tabular}
+\end{center}
+The sum is 89. Add 1 to reach the next multiple of ten, 90. This gives the printed check digit. If the sum already ends in zero, use 0. A failed check flags an error. A successful check can still miss some changes.
+
+\sub{Interleaved 2 of 5}
+\fig{.47}{pairs}
+For the first pair, read the five blue bars to get 1. Read the five spaces, shown in orange below the bars, to get 2. Each set has two wide and three narrow elements. The next two pairs give 34 and 56. The spaces carry half of the digits.
+
+\tryit{A front-facing EAN-13 symbol spans 380 pixels from the first bar to the last. How many pixels do you expect per module and per digit pattern?}
+
+\topic{9--12}{Three ways to find a grid}
+A matrix symbol uses two spatial dimensions. Each square cell is one module. The reader needs to know the position, orientation and spacing of the grid before it can read the cells. Each of these three formats gives the reader different clues.
+
+\pair{DataMatrixmap}{Data Matrix: start at an edge}{
+The two solid edges form an L. They meet at a corner and give the reader two directions to follow. The opposite edges alternate between light and dark. Count the cells along them to estimate the grid size.
+
+\smallskip This example has ten rows and ten columns. Larger symbols can have several regions, each with its own borders.}
+
+\pair{QRCodemap}{QR Code: find three corners}{
+Three nested squares mark three corners. A line through the center of one square crosses five runs in the ratio $1:1:3:1:1$. A reader can look for this ratio at several scales.
+
+\smallskip The timing patterns help set the grid spacing. Larger versions also use alignment patterns to refine the grid. This version has $21\times21$ cells.}
+
+\pair{Aztecmap}{Aztec Code: start in the center}{
+The central square rings form a bull's-eye. Marks near the corners tell the reader how to turn the grid. A small message around the center gives the reader information about the size and layout.
+
+\smallskip The reader uses that information to follow layers of data around the center.}
+
+\sub{How much space is left for the message?}
+A grid of 21 by 21 has 441 cells. Some cells help the reader locate the grid. Others describe the format or help correct errors. Only part of the grid carries the payload. The same trade-off applies when you choose a stronger level of error correction for a fixed QR size. More space for repair leaves less space for data.
+
+\tryit{A line through a QR finder gives widths of 4, 4, 12, 4 and 4 pixels. What is the estimated module width? Why check another direction?}
+
+\topic{13--15}{Find the signal and read a line}
+Return to the waveform on page 1. To find a tone, we can measure the energy in short time intervals. To read the tone, we compare its duration with the duration of a dot. The first step gives us a location in time. The second gives us a meaning.
+
+In an image, brightness depends on two coordinates, $I(x,y)$. \textbf{Detection} asks if a barcode is present. \textbf{Localization} estimates where it is and how it is turned. Together these steps form the FIND stage. The DECODE stage uses the rules of a symbology to recover the message. A reader can try several locations before one decodes.
+
+\sub{A linear reader can turn an image into a signal}
+\par\img{label}\hfill\img{scan}\hfill\img{profile}\par
+\captext{Simulated camera view, selected scan line and brightness along that line. The graph starts at the left end of the red line. High values mean light pixels.}
+
+\textbf{1. Find a candidate.} Look for many nearby edges that point in the same direction. They suggest parallel bars. Text, fences and blinds can produce similar edges, so keep this region as a candidate until you can check its structure.
+
+\textbf{2. Choose a line.} Cross the bars close to a right angle. Start and end in the quiet zones. Sample brightness along the line to get a one-dimensional sequence. A line parallel to the bars might stay inside a single bar.
+
+\textbf{3. Measure the runs.} Use a brightness threshold to split light pixels from dark ones. Count consecutive pixels of the same class. These counts are run lengths. Under uneven light, a local threshold can work better than one value for the whole image.
+
+\textbf{4. Read the pattern.} For EAN-13, check the guards and estimate the module width. A digit on the left might have runs of 12, 8, 4 and 4 pixels. At four pixels per module, that gives widths of 3, 2, 1 and 1. Starting with a space, this gives \texttt{0001101}, one encoding of 0. Compare each group with the allowed patterns for its position.
+
+\textbf{5. Check the result.} Recover the leading digit from the left group and verify the check digit. Here the result is \texttt{4006381333931}. If the check fails, try another line. A scratch can affect one line and leave the next line clear.
+
+\tryit{The line crosses all the bars, but the estimated module width increases from left to right. What feature of the camera view might explain this?}
+
+\topic{16}{Read a QR symbol}
+To read a QR symbol on a flat label, the reader must sample the whole grid.
+
+\par\img{found}\hfill\img{QRCode}\hfill\img{sample}\par
+\captext{Simulated camera view with three candidates, the ideal front view and the sampling points. The blank border around the grid is the quiet zone.}
+
+\sub{1. Estimate the shape}
+Check the three finder patterns together. Their positions tell us how the symbol is turned. Use their outlines and the edges of the symbol to estimate the four corners. The three centers alone do not fully determine a perspective transformation.
+
+A \textbf{homography} maps points between two views of a plane. Four corresponding corners in general position let us map the tilted quadrilateral to a square. This gives us a convenient view for reading. A reader can also map sample points back into the original image.
+
+\sub{2. Sample the cells}
+Use the finder sizes, distances and timing patterns to estimate the number of cells. For this example the grid is 21 cells wide. If we map the grid alone to 210 pixels, each cell is 10 pixels wide. Its center is about 5 pixels from the edge. Sample near the center to reduce the effect of blur at the boundaries.
+
+\sub{3. Recover the bits}
+The format information tells the reader the error correction level and which mask the encoder used. A mask flips selected cells to break up patterns that could make reading harder. Apply the same rule again to undo it. Skip the fixed patterns and format information when you do this.
+
+Follow the specified path through the remaining cells. It starts near the lower right and moves up and down in pairs of columns. Group the bits into eight-bit QR codewords. Put the codewords back into their error correction blocks.
+
+\sub{4. Recover the message}
+Reed--Solomon error correction uses extra codewords to repair a limited number of errors in each block. After correction, the reader interprets the mode and length fields and reads the data. The example returns the six digits \texttt{123456}.
+
+\tryit{Why could a small mark over a finder pattern cause more trouble than a larger mark over the data area?}
+
+\topic{17}{When a reader fails}
+Two images can give the same empty result for different reasons. One reader might find no candidate. Another might find the right symbol and sample the wrong cells. Save the intermediate results so that you can tell the difference.
+
+{\centering\includegraphics[width=.245\linewidth]{blur}\quad\includegraphics[width=.245\linewidth]{faint}\quad\includegraphics[width=.245\linewidth]{damage}\par}
+\captext{The same QR symbol with blur, low contrast and a scratch. Each example changes one property of the original image.}
+
+\sub{Blur merges nearby edges}
+Look at a brightness profile across alternating cells. A sharp image has clear peaks and valleys. Blur rounds the peaks. In a severe case, two bars can look like one. Try a closer view or better focus.
+
+\sub{Low contrast makes the decision uncertain}
+When the light and dark values are close, a small change in brightness can change a cell's classification. Compare the two ranges of values near the symbol. If one side lies in shadow, compare small regions separately. Check the original image for glare before you tune the threshold.
+
+\sub{Damage removes part of the signal}
+A scratch through a linear code can leave other scan lines clear. In a QR symbol, the number of affected codewords and their distribution across blocks matter. The area of the scratch alone does not predict success. Error correction also depends on the reader finding the grid first.
+
+\sub{A small experiment}
+Use the clean QR symbol on page 2 as a reference. Keep the expected text, \texttt{123456}, beside the image. Make several copies and increase blur in steps. Keep scale and lighting fixed. For each copy, record three observations.
+
+\begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\item Did the reader find the right region?
+\item Do the sample points still fall near the cell centers?
+\item Did the reader return exactly the expected six characters?
+\end{enumerate}
+Repeat with low contrast. Compare the first step that fails in each series. If your reader only returns text, record the text and mark the earlier steps as unknown.
+
+\tryit{The reader returns \texttt{123456} for an image that contains \texttt{00123456}. What conversion could remove the first two characters?}
+
+\topic{18}{Quick reference and answers}
+\sub{Words to remember}
+\begin{tabular}{@{}p{.25\linewidth}p{.70\linewidth}@{}}
+\textbf{Payload} & The data an application wants to recover.\\
+\textbf{Symbology} & The rules for a family of symbols.\\
+\textbf{Symbol} & One pattern made with those rules.\\
+\textbf{Quiet zone} & Clear space that separates a symbol from other marks.\\
+\textbf{Module} & A unit of width in a linear code or one cell in a grid.\\
+\textbf{Guard pattern} & A known pattern that marks a boundary.\\
+\textbf{Finder pattern} & A shape that helps locate and orient the symbol.\\
+\textbf{Timing pattern} & A sequence that helps measure grid spacing.\\
+\textbf{Codeword} & A unit of encoded data or control information. Extra codewords can also support error correction.\\
+\textbf{Check digit} & A digit calculated from other digits to detect errors.\\
+\textbf{Error correction} & A way to use redundancy to repair some errors.
+\end{tabular}
+
+\sub{Answers by page}
+\textbf{1.} The vote returns 0. Two changed bits outvote the one correct bit.
+
+\textbf{2.} Check the price record and any cached copy at the till. The reader already returned the correct identifier.
+
+\textbf{3.} Divide 380 by 95 to get 4 pixels per module. A digit pattern takes seven modules, or 28 pixels.
+
+\textbf{4.} The width is about 4 pixels. Another direction helps confirm that the pattern belongs to a square. A row of stripes can give the same ratio along one line.
+
+\textbf{5.} Perspective can make the near side appear larger. Check whether the right side of the label is closer to the camera.
+
+\textbf{6.} A damaged finder can prevent localization. With a good grid, the reader may have enough extra codewords to repair damage in the data area.
+
+\textbf{7.} Converting the text to an integer removes leading zeros. Keep identifiers as strings when each character matters.
+
+\sub{Further reading}
+\small
+\href{https://www.gs1.org/services/check-digit-calculator}{GS1 --- Check digit calculator}\quad Check the EAN-13 example on page 3.\\
+\href{https://www.gs1.org/sites/default/files/docs/barcodes/GS1_DataMatrix_Guideline.pdf}{GS1 --- DataMatrix guideline}\quad See the symbol structure and printing examples.\\
+\href{https://barcodeguide.seagullscientific.com/content/Symbologies/Interleaved_2_of_5.htm}{BarTender --- Interleaved 2 of 5}\quad Review the digit pairs.\\
+\href{https://barcodeguide.seagullscientific.com/Content/Symbologies/Aztec_Code.htm}{BarTender --- Aztec Code}\quad Explore the central pattern and layers.\\
+DENSO WAVE --- \href{https://www.qrcode.com/en/about/version.html}{QR versions and capacity} and \href{https://www.qrcode.com/en/about/error_correction.html}{error correction levels}.
+\end{document}
